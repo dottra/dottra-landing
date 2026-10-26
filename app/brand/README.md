@@ -16,6 +16,7 @@ Edit by hand: open any file in `social/svg/` in Inkscape.
 | `social/cover-linkedin.png` | 1584 × 396 | LinkedIn company page banner. Content starts right of the profile-photo area. |
 | `social/cover-facebook.png` | 1640 × 624 | Facebook page cover (uploads at 2× of 820 × 312). Content stays inside the mobile-safe centre. |
 | `social/launch-post.png` | 1080 × 1080 | The launch announcement. Square works on all three platforms. |
+| `social/intro-post.png` | 1080 × 1080 | Brand intro ("introduce yourself") post. Logo-led, for the first post on a new page. |
 | `social/launch-story.png` | 1080 × 1920 | Launch announcement for Instagram and Facebook Stories / WhatsApp Status. Based on the Inkscape template in `source/`. |
 | `social/post-how-it-works.png` | 1080 × 1350 | Follow-up post 1: the four steps. |
 | `social/post-what-it-costs.png` | 1080 × 1350 | Follow-up post 2: the two charges. |

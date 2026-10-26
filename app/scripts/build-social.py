@@ -276,8 +276,33 @@ def post_who_can_apply():
     )
 
 
+def intro_post():
+    # 1080 x 1080 brand intro ("introduce yourself" post). Centred, logo-led,
+    # distinct from the "Dottra is live." launch post. Flat colours only.
+    w = h = 1080
+    b, bh = badge((w - 300) / 2, 892, 300)
+    body = [
+        rect(0, 0, w, h, DARK),
+        rect(0, h - 14, w, 14, BLUE),
+        f'<circle cx="540" cy="266" r="140" fill="{BLUE}"/>',
+        symbol_white(540, 266, 168),
+        text(540, 516, "Meet Dottra.", 84, 800, WHITE, anchor="middle"),
+        text(540, 590, "A credit facility built for Zambia.", 34, 500, SOFT, anchor="middle"),
+        text(
+            540, 686,
+            ["Draw what you need, pay it back,", "and use your credit again."],
+            33, 600, MUTED, 1.3, anchor="middle",
+        ),
+        text(540, 830, "For salaried workers and sponsored students.", 27, 500, MUTED, anchor="middle"),
+        b,
+        text(540, 1040, "dottra.co", 26, 700, MUTED, anchor="middle"),
+    ]
+    return svg(w, h, "\n".join(body))
+
+
 DESIGNS = {
     "profile-logo": (profile_logo, 1080, 1080),
+    "intro-post": (intro_post, 1080, 1080),
     "launch-post": (launch_post, 1080, 1080),
     "launch-story": (launch_story, 1080, 1920),
     "cover-linkedin": (cover_linkedin, 1584, 396),
