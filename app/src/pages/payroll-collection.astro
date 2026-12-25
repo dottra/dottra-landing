@@ -11,8 +11,8 @@ const steps = [
     text: 'Salaried government employees paid through PMEC sign it in the app, together with the Credit Facility Agreement, the first time they draw. It lets Dottra ask PMEC to deduct an overdue balance from your salary.',
   },
   {
-    title: 'A statement stays overdue',
-    text: 'We first remind you by SMS and in the app, and we may call you. Payroll collection is only used when a statement stays overdue and those steps haven\'t worked.',
+    title: 'A statement stays overdue for 30 days',
+    text: 'Payroll collection is a last resort. We first remind you by SMS and in the app, and we may call you. We only use it when a statement has been overdue for 30 days or more and you haven\'t paid by mobile money.',
   },
   {
     title: 'We schedule the deduction with PMEC',
@@ -95,7 +95,7 @@ const schema = [
   heading="How payroll collection works."
   description="When a Dottra statement stays overdue, the balance can be collected from a government salary through PMEC, under the Payroll Deduction Authority you signed. What it means for your account."
   eyebrow="Payroll collection"
-  summary="For salaried government employees paid through PMEC. If a statement stays overdue, we can ask PMEC to collect the balance from your salary, as the Payroll Deduction Authority you signed allows."
+  summary="For salaried government employees paid through PMEC. It is a last resort: only if a statement has been overdue for 30 days or more do we ask PMEC to collect the balance from your salary, as the Payroll Deduction Authority you signed allows."
   ogImage="/og/how-it-works.png"
   schema={schema}
 >
