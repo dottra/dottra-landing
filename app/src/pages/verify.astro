@@ -1,0 +1,461 @@
+---
+// Public check for documents signed in the Dottra app. The QR code on every
+// signed PDF links to /verify/?id=XXXX-XXXX-XXXX-XXXX-XXXX. The site is static,
+// so the lookup, the seal check and the file check all run in the browser.
+// API contract: app repo, .spec/in-app-signing/verification.md.
+import PageLayout from '@/layouts/PageLayout.astro';
+import { site } from '@/data/site';
+
+const apiBase = (import.meta.env.PUBLIC_VERIFY_API_URL || 'https://yjmhkwnsaeiuleuneutj.supabase.co/functions/v1').replace(
+  /\/+$/,
+  '',
+);
+const keysUrl = `${apiBase}/verify-signed-document/keys`;
+const mailto = `mailto:${site.email.support}?subject=${encodeURIComponent('Signed document check')}`;
+---
+
+<PageLayout
+  title="Verify a signed document"
+  heading="Verify a signed document."
+  description="Check that a document signed in the Dottra app is genuine. Enter the verification ID or scan the QR code, then check your copy of the PDF on your own device."
+  eyebrow="Verify"
+  crumbName="Verify a document"
+  summary="Every document signed in the Dottra app has a verification ID and a QR code on each page. Enter the ID to see Dottra's record of the signature and check your copy of the file."
+>
+  <div class="verify-tool" data-api={apiBase}>
+    <form class="verify-form" id="verify-form" novalidate>
+      <label for="verify-id">Verification ID</label>
+      <p class="verify-hint" id="verify-id-hint">
+        20 letters and numbers, printed under the QR code, for example 7K2Q-9XJ4-M1TB-C8RW-5HDN.
+      </p>
+      <div class="verify-input-row">
+        <input
+          id="verify-id"
+          name="id"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="40"
+          aria-describedby="verify-id-hint verify-id-error"
+        />
+        <button class="button" type="submit">Check</button>
+      </div>
+      <p class="verify-field-error" id="verify-id-error" hidden></p>
+    </form>
+
+    <noscript>
+      <p class="note">This page needs JavaScript to check a document. Turn it on and reload the page.</p>
+    </noscript>
+
+    <div class="verify-results" id="verify-results" aria-live="polite" aria-atomic="false">
+      <p class="verify-loading" data-state="loading" hidden>Checking the verification ID...</p>
+
+      <div class="verify-banner verify-banner-error" data-state="not_found" hidden>
+        <strong>No document found</strong>
+        <p>We couldn't find a signed document with this verification ID. Check the ID and try again.</p>
+      </div>
+      <div class="verify-banner verify-banner-error" data-state="invalid_id" hidden>
+        <strong>That ID isn't valid</strong>
+        <p>A verification ID has 20 letters and numbers. Check the ID printed under the QR code and try again.</p>
+      </div>
+      <div class="verify-banner verify-banner-error" data-state="rate_limited" hidden>
+        <strong>Too many checks</strong>
+        <p>You've checked a lot of IDs in a short time. Wait <span data-field="retry">a minute</span> and try again.</p>
+      </div>
+      <div class="verify-banner verify-banner-error" data-state="unavailable" hidden>
+        <strong>We couldn't check this ID right now</strong>
+        <p>The check didn't complete. Check your internet connection and try again in a few minutes.</p>
+      </div>
+
+      <div class="verify-banner verify-banner-bad" data-state="invalid" role="alert" hidden>
+        <strong>Warning: possible problem with this document</strong>
+        <p>
+          This record does not check out. Do not rely on this document; contact Dottra at
+          <a href={mailto}>{site.email.support}</a> or {site.phone}.
+        </p>
+        <p class="verify-banner-id">Verification ID <span data-field="verificationId"></span></p>
+      </div>
+
+      <div class="verify-banner verify-banner-test" data-state="unsealed" hidden>
+        <strong>Test copy, not sealed</strong>
+        <p>This document was made for testing and does not carry Dottra's seal. Do not rely on it.</p>
+      </div>
+
+      <div class="verify-banner verify-banner-good" data-state="valid" hidden>
+        <strong>Genuine Dottra document</strong>
+        <p>This document was signed in the Dottra app and its record matches Dottra's signing ledger.</p>
+      </div>
+      <div class="verify-banner verify-banner-test" data-state="seal-failed" hidden>
+        <strong>The seal could not be confirmed on this device</strong>
+        <p data-field="sealFailReason"></p>
+        <p>
+          Do not rely on this document until you have spoken to Dottra at
+          <a href={mailto}>{site.email.support}</a> or {site.phone}.
+        </p>
+      </div>
+
+      <div class="verify-record" data-state="record" hidden>
+        <h2>Dottra's record</h2>
+        <dl class="verify-details">
+          <div><dt>Document</dt><dd data-field="document"></dd></div>
+          <div><dt>Agreement number</dt><dd data-field="agreementNumber"></dd></div>
+          <div><dt>Signed</dt><dd data-field="signedAt"></dd></div>
+          <div><dt>Signed by</dt><dd data-field="signer"></dd></div>
+          <div><dt>Trusted timestamp</dt><dd data-field="timestamp"></dd></div>
+          <div><dt>Ledger entry</dt><dd data-field="ledger"></dd></div>
+          <div><dt>Verification ID</dt><dd class="verify-mono" data-field="verificationId"></dd></div>
+          <div><dt>Seal key</dt><dd class="verify-mono" data-field="sealKey"></dd></div>
+          <div><dt>Seal check</dt><dd data-field="sealCheck"></dd></div>
+          <div class="verify-fingerprint">
+            <dt>SHA-256 fingerprint</dt>
+            <dd>
+              <code class="verify-mono" id="verify-sha" data-field="sha256"></code>
+              <button class="button button-secondary verify-copy" type="button" id="verify-copy">Copy</button>
+              <span class="verify-copy-status" id="verify-copy-status" aria-live="polite"></span>
+            </dd>
+          </div>
+        </dl>
+        <p class="verify-small">Names are partly hidden to protect the person who signed. Times are Lusaka time.</p>
+      </div>
+    </div>
+
+    <section class="verify-file" id="verify-file" aria-labelledby="verify-file-title" hidden>
+      <h2 id="verify-file-title">Check your copy</h2>
+      <p>
+        Choose the PDF you were given. Your device works out its fingerprint and compares it with Dottra's record.
+        <strong>The file never leaves your device and is not uploaded.</strong>
+      </p>
+      <label class="verify-drop" id="verify-drop" for="verify-pdf">
+        <input class="verify-file-input" id="verify-pdf" type="file" accept="application/pdf,.pdf" />
+        <span class="verify-drop-title">Choose a PDF or drop it here</span>
+        <span class="verify-drop-name" id="verify-pdf-name">No file chosen</span>
+      </label>
+      <div class="verify-file-results" aria-live="polite">
+        <p class="verify-loading" data-file="checking" hidden>Checking the file on this device...</p>
+        <div class="verify-banner verify-banner-good" data-file="match" hidden>
+          <strong>This file matches the signed original</strong>
+          <p>Its fingerprint is identical to the one in Dottra's record.</p>
+        </div>
+        <div class="verify-banner verify-banner-bad" data-file="mismatch" hidden>
+          <strong>This file is different from the signed original. It may have been changed.</strong>
+          <p>Do not rely on this copy. Ask the sender for the original, or contact Dottra.</p>
+        </div>
+        <div class="verify-banner verify-banner-error" data-file="error" hidden>
+          <strong>We couldn't read this file</strong>
+          <p data-field="fileError">Try choosing the file again.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="prose-block verify-how">
+    <h2>How this works</h2>
+    <p>Every document signed in the Dottra app is protected in several ways, so anyone can check it here.</p>
+    <ul>
+      <li>
+        <strong>A unique verification ID and QR code.</strong> They're printed on every page and lead to this page.
+      </li>
+      <li>
+        <strong>A SHA-256 fingerprint.</strong> A code worked out from the exact contents of the file. Changing even
+        one character gives a completely different fingerprint.
+      </li>
+      <li>
+        <strong>Dottra's digital seal.</strong> Dottra signs the fingerprint with its private key. This page checks the
+        seal on your device using Dottra's public key.
+      </li>
+      <li>
+        <strong>A digital signature inside the PDF, with an independent timestamp.</strong> PDF readers such as Adobe
+        Acrobat can show the signature, and the timestamp from an outside timestamp authority shows when it was signed.
+      </li>
+      <li>
+        <strong>An entry in a tamper-evident ledger.</strong> Each signature is added to a chain of records where every
+        entry depends on the one before, so a changed or deleted record is detected.
+      </li>
+    </ul>
+    <p>
+      We only show what is needed to check the document. The signer's name is partly hidden, and no ID numbers, phone
+      numbers or amounts are shown.
+    </p>
+    <h3>For technical users</h3>
+    <p>
+      The seal is ECDSA P-256 with SHA-256 over the ASCII bytes of the lowercase hex fingerprint, as a base64url raw
+      r||s signature. Dottra's public keys, including retired ones, are published at
+      <a href={keysUrl} class="verify-break">{keysUrl}</a>.
+    </p>
+  </div>
+</PageLayout>
+
+<script>
+  import {
+    errorCode,
+    findKey,
+    formatLusaka,
+    normaliseId,
+    parseVerification,
+    sha256Hex,
+    verifySeal,
+    type ErrorCode,
+    type Verification,
+  } from '@/lib/verify';
+
+  const MAX_FILE_BYTES = 50 * 1024 * 1024;
+  const tool = document.querySelector<HTMLElement>('.verify-tool')!;
+  const api = tool.dataset.api!;
+  const form = document.getElementById('verify-form') as HTMLFormElement;
+  const input = document.getElementById('verify-id') as HTMLInputElement;
+  const fieldError = document.getElementById('verify-id-error')!;
+  const results = document.getElementById('verify-results')!;
+  const fileSection = document.getElementById('verify-file')!;
+  const fileInput = document.getElementById('verify-pdf') as HTMLInputElement;
+  const drop = document.getElementById('verify-drop')!;
+  const fileName = document.getElementById('verify-pdf-name')!;
+  const copyButton = document.getElementById('verify-copy') as HTMLButtonElement;
+  const copyStatus = document.getElementById('verify-copy-status')!;
+
+  let current: Verification | null = null;
+  let lookup: AbortController | null = null;
+  let generation = 0;
+  let keysRequest: Promise<unknown> | null = null;
+
+  function show(scope: ParentNode, attr: string, states: string[]) {
+    scope.querySelectorAll<HTMLElement>(`[${attr}]`).forEach((el) => {
+      el.hidden = !states.includes(el.getAttribute(attr)!);
+    });
+  }
+
+  function setField(name: string, value: string) {
+    document.querySelectorAll<HTMLElement>(`[data-field="${name}"]`).forEach((el) => {
+      el.textContent = value;
+    });
+  }
+
+  function resetFileCheck() {
+    fileInput.value = '';
+    fileName.textContent = 'No file chosen';
+    show(fileSection, 'data-file', []);
+  }
+
+  function showError(code: ErrorCode, retryAfter?: string | null) {
+    current = null;
+    fileSection.hidden = true;
+    if (code === 'rate_limited') {
+      const seconds = Number(retryAfter);
+      setField(
+        'retry',
+        Number.isFinite(seconds) && seconds > 0
+          ? seconds < 90
+            ? `${Math.ceil(seconds)} seconds`
+            : `${Math.ceil(seconds / 60)} minutes`
+          : 'a minute',
+      );
+    }
+    show(results, 'data-state', [code]);
+  }
+
+  function setFieldError(message: string | null) {
+    fieldError.textContent = message ?? '';
+    fieldError.hidden = !message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function render(v: Verification) {
+    current = v;
+    setField('verificationId', v.verificationId);
+    resetFileCheck();
+
+    if (v.status === 'invalid') {
+      fileSection.hidden = true;
+      show(results, 'data-state', ['invalid']);
+      return;
+    }
+
+    setField('document', `${v.document.title}, version ${v.document.version}`);
+    setField('agreementNumber', v.agreementNumber ?? 'Not recorded');
+    setField('signedAt', formatLusaka(v.signedAt));
+    setField('signer', v.signer.name);
+    const ts = v.pdfSignature?.timestamp;
+    setField('timestamp', ts ? `${formatLusaka(ts.time)}, from ${ts.authority}` : 'No independent timestamp');
+    setField('ledger', v.ledger ? `Entry ${v.ledger.sequence}` : 'Not recorded');
+    setField('sealKey', v.seal ? v.seal.keyId : 'None');
+    setField('sha256', v.file.sha256);
+    copyStatus.textContent = '';
+
+    if (v.status === 'unsealed') {
+      setField('sealCheck', 'Not sealed');
+      show(results, 'data-state', ['unsealed', 'record']);
+    } else {
+      setField('sealCheck', 'Checking the seal on this device...');
+      show(results, 'data-state', ['valid', 'record']);
+      void checkSeal(v);
+    }
+    fileSection.hidden = false;
+  }
+
+  function loadKeys(): Promise<unknown> {
+    keysRequest ??= fetch(`${api}/verify-signed-document/keys`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    }).then((res) => {
+      if (!res.ok) throw new Error(`keys ${res.status}`);
+      return res.json();
+    });
+    keysRequest.catch(() => {
+      keysRequest = null;
+    });
+    return keysRequest;
+  }
+
+  // The seal is checked here, with Dottra's published public key. The API's
+  // own seal.valid is only a fallback signal: a local failure always wins.
+  async function checkSeal(v: Verification) {
+    const seal = v.seal!;
+    const mine = generation;
+    let reason: string | null = null;
+    try {
+      const jwk = findKey(await loadKeys(), seal.keyId);
+      if (!jwk) reason = `The seal key ${seal.keyId} is not in Dottra's list of public keys.`;
+      else if (!(await verifySeal(jwk, seal.signature, v.file.sha256)))
+        reason = "The seal does not match the document's fingerprint.";
+    } catch {
+      if (mine !== generation) return;
+      setField(
+        'sealCheck',
+        seal.valid
+          ? "Couldn't check on this device. Dottra's server reports the seal as valid."
+          : "Couldn't check on this device.",
+      );
+      return;
+    }
+    if (mine !== generation) return;
+    if (reason) {
+      setField('sealCheck', 'Not verified on this device');
+      setField('sealFailReason', reason);
+      show(results, 'data-state', ['seal-failed', 'record']);
+    } else {
+      setField('sealCheck', 'Seal verified on this device');
+    }
+  }
+
+  async function check(id: string) {
+    lookup?.abort();
+    const controller = new AbortController();
+    lookup = controller;
+    const mine = ++generation;
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    fileSection.hidden = true;
+    show(results, 'data-state', ['loading']);
+
+    try {
+      const res = await fetch(`${api}/verify-signed-document?id=${encodeURIComponent(id)}`, {
+        credentials: 'omit',
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: controller.signal,
+      });
+      let body: unknown = null;
+      try {
+        body = await res.json();
+      } catch {
+        body = null;
+      }
+      if (mine !== generation) return;
+      if (!res.ok) return showError(errorCode(res.status, body), res.headers.get('Retry-After'));
+      const parsed = parseVerification(body);
+      if (!parsed) return showError('unavailable');
+      render(parsed);
+    } catch {
+      if (mine === generation) showError('unavailable');
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function submit(raw: string, updateUrl: boolean) {
+    const result = normaliseId(raw);
+    if (!result.ok) {
+      setFieldError(
+        result.reason === 'empty'
+          ? 'Enter the verification ID printed under the QR code.'
+          : result.reason === 'length'
+            ? 'A verification ID has 20 letters and numbers. Check you have copied all of it.'
+            : 'That ID has a character that is not used in verification IDs. They use the numbers 0 to 9 and the letters A to Z, except I, L, O and U.',
+      );
+      input.focus();
+      return;
+    }
+    setFieldError(null);
+    input.value = result.id;
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', result.id);
+      history.replaceState(null, '', url);
+    }
+    void check(result.id);
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submit(input.value, true);
+  });
+
+  copyButton.addEventListener('click', async () => {
+    if (!current) return;
+    try {
+      await navigator.clipboard.writeText(current.file.sha256);
+      copyStatus.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('verify-sha')!);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      copyStatus.textContent = 'Selected. Press Ctrl+C to copy.';
+    }
+  });
+
+  async function checkFile(file: File) {
+    if (!current) return;
+    const expected = current.file.sha256;
+    fileName.textContent = file.name;
+    if (file.size > MAX_FILE_BYTES) {
+      setField('fileError', 'This file is larger than 50 MB, which is bigger than any Dottra signed document.');
+      show(fileSection, 'data-file', ['error']);
+      return;
+    }
+    show(fileSection, 'data-file', ['checking']);
+    try {
+      const actual = await sha256Hex(await file.arrayBuffer());
+      if (current?.file.sha256 !== expected) return;
+      show(fileSection, 'data-file', [actual === expected ? 'match' : 'mismatch']);
+    } catch {
+      setField('fileError', 'Try choosing the file again.');
+      show(fileSection, 'data-file', ['error']);
+    }
+  }
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (file) void checkFile(file);
+  });
+
+  drop.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    drop.classList.add('is-dragging');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('is-dragging'));
+  drop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    drop.classList.remove('is-dragging');
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void checkFile(file);
+  });
+
+  const initial = new URLSearchParams(window.location.search).get('id');
+  if (initial) {
+    input.value = initial;
+    submit(initial, false);
+  }
+</script>

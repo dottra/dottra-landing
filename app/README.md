@@ -44,6 +44,14 @@ app's `pricing_config_versions`.
 `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to build them; without them the
 pages show a "not published yet" notice and the build still succeeds.
 
+**Verify page.** `/verify/` checks documents signed in the app (the QR code on
+each signed PDF links to `/verify/?id=...`). It calls the
+`verify-signed-document` edge function from the browser at
+`PUBLIC_VERIFY_API_URL` (default
+`https://yjmhkwnsaeiuleuneutj.supabase.co/functions/v1`). The PDF is hashed and
+the seal checked on the visitor's device; nothing is uploaded. Helpers are in
+`src/lib/verify.ts`.
+
 ## Images
 
 - **Photos** are real photographs of Zambia from Wikimedia Commons under free

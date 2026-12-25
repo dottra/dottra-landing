@@ -88,6 +88,7 @@ export const footerNav = [
     links: [
       { href: '/support/', label: 'Support' },
       { href: '/delete-account/', label: 'Delete account' },
+      { href: '/verify/', label: 'Verify a document' },
       { href: '/terms/', label: 'Terms' },
       { href: '/privacy/', label: 'Privacy' },
       { href: '/cookies/', label: 'Cookies' },
