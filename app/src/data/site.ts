@@ -69,6 +69,8 @@ export const footerNav = [
       { href: '/product/', label: 'Overview' },
       { href: '/how-it-works/', label: 'How it works' },
       { href: '/pricing/', label: 'Pricing' },
+      { href: '/monthly-charge/', label: 'Monthly charge' },
+      { href: '/payroll-collection/', label: 'Payroll collection' },
       { href: '/eligibility/', label: 'Eligibility' },
     ],
   },

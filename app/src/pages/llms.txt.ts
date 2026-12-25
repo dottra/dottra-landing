@@ -27,6 +27,8 @@ export async function GET(context: APIContext) {
     `- [Product](${base}/product/): what the credit facility is and how it works`,
     `- [How it works](${base}/how-it-works/): from sign-up to the first statement`,
     `- [Pricing](${base}/pricing/): fees, the monthly charge and worked examples`,
+    `- [Monthly charge](${base}/monthly-charge/): how the monthly charge is worked out, day by day`,
+    `- [Payroll collection](${base}/payroll-collection/): how an overdue balance is collected from a government salary through PMEC`,
     `- [Eligibility](${base}/eligibility/): who can apply and what documents are needed`,
     `- [Help](${base}/support/): common questions and how to contact support`,
     `- [About](${base}/about/): the company`,

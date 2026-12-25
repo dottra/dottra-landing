@@ -1,0 +1,209 @@
+---
+// How the monthly charge works. The app's Monthly charge screen links here
+// ("Read more about the monthly charge"). Figures come from src/data/site.ts.
+import PageLayout from '@/layouts/PageLayout.astro';
+import Arrow from '@/components/Arrow.astro';
+import { formatDate, kwacha, monthlyCharge, percent, pricing } from '@/data/site';
+
+/** The daily rate as the app shows it: two decimals, trailing zeros dropped. */
+function dailyRate(daysInMonth: number): string {
+  const perDay = (pricing.monthlyChargeRate * 100) / daysInMonth;
+  return `${perDay.toFixed(2).replace(/\.?0+$/, '')}%`;
+}
+
+const monthLengths = [28, 29, 30, 31].map((days) => ({ days, rate: dailyRate(days) }));
+
+// A 30-day month: draw K1,000 on day 1, pay K500 on day 11 and the rest on day 21.
+const days = 30;
+const periods = [
+  { label: 'Days 1 to 10', owed: 1000, count: 10 },
+  { label: 'Days 11 to 20', owed: 500, count: 10 },
+  { label: 'Days 21 to 30', owed: 0, count: 10 },
+];
+const owedDays = periods.reduce((sum, p) => sum + p.owed * p.count, 0);
+const average = Math.round((owedDays / days) * 100) / 100;
+const example = Math.round(pricing.monthlyChargeRate * average * 100) / 100;
+const untouched = monthlyCharge(1000, days, days);
+
+const faqs = [
+  {
+    q: 'Is the monthly charge interest on interest?',
+    a: 'No. The charge is worked out only on the money you drew and haven\'t paid back. Processing fees and earlier monthly charges are not part of the balance it is worked out on.',
+  },
+  {
+    q: 'When do I pay it?',
+    a: `The charge for a month is put on the statement dated the last day of that month. You then have ${pricing.gracePeriodDays} days to pay the statement.`,
+  },
+  {
+    q: 'Can I see the charge building up during the month?',
+    a: 'Yes. The Monthly charge screen in the app shows the charge so far for the current month, and for each month what you owed at the end of each day.',
+  },
+  {
+    q: 'Is there a charge if I pay everything back the same day I draw?',
+    a: 'The charge counts what you owe at the end of each day. If you pay back everything before the end of the day you drew, you owe nothing at the end of that day, so there is no charge for it.',
+  },
+  {
+    q: 'What if my balance is being collected through my payroll?',
+    a: 'The monthly charge stops from the day payroll collection is scheduled until it ends. Those days count as zero, so nothing is added while it runs.',
+  },
+  {
+    q: 'Are there late fees?',
+    a: 'No. If a statement isn\'t paid by its due date, the credit facility is temporarily frozen until the overdue amount is paid. The monthly charge keeps applying to the money you still owe, as it does every month.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="How the monthly charge works"
+  heading="How the monthly charge works."
+  description={`The Dottra monthly charge is ${percent(pricing.monthlyChargeRate)} of your average daily balance for the month, added day by day on what you owe. Pay back sooner and you pay less.`}
+  eyebrow="Monthly charge"
+  summary="A small charge for each day you owe money, worked out on what you owe at the end of that day. At the end of the month the days are added up and go on your statement."
+  ogImage="/og/pricing.png"
+  meta={`Prices reviewed ${formatDate(pricing.reviewedAt)}. The same prices apply to students and salaried customers.`}
+  schema={schema}
+>
+  <div class="rate-summary">
+    <div>
+      <span>A month</span>
+      <strong>{percent(pricing.monthlyChargeRate)}</strong>
+      <p>of your average daily balance for the calendar month.</p>
+    </div>
+    <div>
+      <span>A day, in a 30-day month</span>
+      <strong>{dailyRate(30)}</strong>
+      <p>of what you owe at the end of each day.</p>
+    </div>
+    <div>
+      <span>Time to pay</span>
+      <strong>{pricing.gracePeriodDays} days</strong>
+      <p>after the statement date, the last day of the month.</p>
+    </div>
+  </div>
+
+  <div class="prose-block">
+    <h2>Day by day</h2>
+    <p>
+      Each day you owe money, we add a small part of the monthly rate on what you owe at the end of that day. The daily
+      part is {percent(pricing.monthlyChargeRate)} divided by the number of days in the month, so owing the same amount
+      for the whole month adds up to exactly {percent(pricing.monthlyChargeRate)}.
+    </p>
+    <p>
+      Pay back some or all of what you owe and the charge for the following days is smaller straight away. On a day you
+      owe nothing, there is no charge.
+    </p>
+  </div>
+
+  <div class="table-scroll">
+    <table class="figures">
+      <caption>The daily rate by length of month</caption>
+      <thead>
+        <tr>
+          <th scope="col">Days in the month</th>
+          <th scope="col" class="amount">Charge a day</th>
+          <th scope="col" class="amount">Charge for the full month</th>
+        </tr>
+      </thead>
+      <tbody>
+        {monthLengths.map((row) => (
+          <tr>
+            <th scope="row">{row.days}</th>
+            <td class="amount">{row.rate}</td>
+            <td class="amount">{percent(pricing.monthlyChargeRate)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose-block">
+    <h2>A worked example</h2>
+    <p>
+      In a 30-day month you draw {kwacha(1000)} on day 1, pay back {kwacha(500)} on day 11 and pay the rest on day 21.
+    </p>
+  </div>
+
+  <div class="table-scroll">
+    <table class="figures">
+      <thead>
+        <tr>
+          <th scope="col">Days</th>
+          <th scope="col" class="amount">Owed at the end of each day</th>
+          <th scope="col" class="amount">Days</th>
+        </tr>
+      </thead>
+      <tbody>
+        {periods.map((p) => (
+          <tr>
+            <th scope="row">{p.label}</th>
+            <td class="amount">{kwacha(p.owed)}</td>
+            <td class="amount">{p.count}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Average daily balance</th>
+          <td class="amount" colspan="2">{kwacha(average)}</td>
+        </tr>
+        <tr>
+          <th scope="row">Monthly charge ({percent(pricing.monthlyChargeRate)} of the average)</th>
+          <td class="amount" colspan="2">{kwacha(example)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="prose-block">
+    <p>
+      Had you kept the full {kwacha(1000)} all month, the charge would have been {kwacha(untouched)}. Paying back half
+      after ten days and the rest after twenty halved it.
+    </p>
+
+    <h2>What counts and what doesn't</h2>
+    <ul>
+      <li>Only the money you drew and haven't paid back counts.</li>
+      <li>Processing fees and earlier monthly charges don't add to the balance the charge is worked out on.</li>
+      <li>The total for the month is rounded once, to the nearest ngwee.</li>
+      <li>Payments go to monthly charges first, oldest first, then to the money you drew.</li>
+      <li>
+        While your balance is being collected through your payroll, those days count as zero.
+        <a href="/payroll-collection/">How payroll collection works</a>.
+      </li>
+    </ul>
+
+    <h2>Your statement</h2>
+    <p>
+      At the end of each month in which you owed something, the month's charge goes on your statement with your draws
+      and payments. The statement is dated the last day of the month and is due {pricing.gracePeriodDays} days later.
+      The Monthly charge screen in the app shows the charge building up during the month.
+    </p>
+
+    <h2>Questions about the monthly charge</h2>
+  </div>
+
+  <div class="faq prose-block">
+    {faqs.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <div class="answer"><p>{f.a}</p></div>
+      </details>
+    ))}
+  </div>
+
+  <div class="action-row">
+    <a class="button" href="/pricing/"><span>All prices</span><Arrow /></a>
+    <a class="button button-secondary" href="/how-it-works/"><span>How Dottra works</span><Arrow /></a>
+  </div>
+</PageLayout>

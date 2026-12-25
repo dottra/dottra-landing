@@ -1,0 +1,148 @@
+---
+// How payroll collection (PMEC) works. The app's Payroll collection screen
+// links here ("Read more about payroll collection").
+import PageLayout from '@/layouts/PageLayout.astro';
+import Arrow from '@/components/Arrow.astro';
+import { site } from '@/data/site';
+
+const steps = [
+  {
+    title: 'You sign a Payroll Deduction Authority',
+    text: 'Salaried government employees paid through PMEC sign it in the app, together with the Credit Facility Agreement, the first time they draw. It lets Dottra ask PMEC to deduct an overdue balance from your salary.',
+  },
+  {
+    title: 'A statement stays overdue',
+    text: 'We first remind you by SMS and in the app, and we may call you. Payroll collection is only used when a statement stays overdue and those steps haven\'t worked.',
+  },
+  {
+    title: 'We schedule the deduction with PMEC',
+    text: 'We work out a monthly amount that leaves you at least 60% of your basic salary, send it to PMEC and tell you by SMS: the monthly amount, the months it runs and what changes on your account.',
+  },
+  {
+    title: 'PMEC deducts it on payday',
+    text: 'PMEC takes the monthly amount from your salary and pays it to Dottra. We credit your account with the full amount once PMEC confirms the deduction, and send the usual payment received SMS.',
+  },
+  {
+    title: 'It ends',
+    text: 'The deduction stops after its last month, or earlier if your balance is cleared. We tell you by SMS, and mobile money repayment opens again.',
+  },
+  {
+    title: 'You ask us to reinstate your account',
+    text: 'Your account stays frozen for new draws until you ask us to reinstate it from the app and we approve. We tell you our decision by SMS.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How much can be deducted each month?',
+    a: 'We plan the deduction so that, after it, you still take home at least 60% of your basic salary. If your balance fits, it is taken in one month. If not, it is spread evenly over the fewest months needed, six at most.',
+  },
+  {
+    q: 'What if my balance is more than six months of deductions?',
+    a: 'Payroll collection covers at most six months. Anything left after that stays on your account, and you can pay it by mobile money once the deduction ends.',
+  },
+  {
+    q: 'Why is mobile money repayment paused?',
+    a: 'So the same money isn\'t collected twice, once by mobile money and again from your salary in a month PMEC has already processed. It opens again once the last payroll month has been confirmed.',
+  },
+  {
+    q: 'Does the monthly charge keep growing while it runs?',
+    a: 'No. The monthly charge stops from the day payroll collection is scheduled until it ends. The amount scheduled is the amount collected, with nothing added while it runs.',
+  },
+  {
+    q: 'Does PMEC\'s commission come out of my payment?',
+    a: 'No. Dottra pays the commission. Your account is credited with the full amount deducted from your salary.',
+  },
+  {
+    q: 'What if a month isn\'t deducted?',
+    a: 'Sometimes a deduction doesn\'t go through, for example when other deductions leave too little room that month. The app shows it as not deducted, and we correct the schedule with PMEC.',
+  },
+  {
+    q: 'Can I stop it?',
+    a: `If you think a deduction is wrong, or you want to clear your balance another way, contact us at ${site.email.support} or ${site.phone}. When the balance is cleared, we ask PMEC to stop the deduction.`,
+  },
+  {
+    q: 'Will I get my credit facility back?',
+    a: 'You can ask once payroll collection has ended and nothing is owed. We review each request and set the credit limit your account reopens with. If we decline, we tell you why and when you can ask again.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'HowTo',
+    name: 'How payroll collection works at Dottra',
+    description: 'When an overdue balance is collected from a government salary through PMEC, and what happens on your account.',
+    step: steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.title,
+      text: step.text,
+    })),
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PageLayout
+  title="How payroll collection works"
+  heading="How payroll collection works."
+  description="When a Dottra statement stays overdue, the balance can be collected from a government salary through PMEC, under the Payroll Deduction Authority you signed. What it means for your account."
+  eyebrow="Payroll collection"
+  summary="For salaried government employees paid through PMEC. If a statement stays overdue, we can ask PMEC to collect the balance from your salary, as the Payroll Deduction Authority you signed allows."
+  ogImage="/og/how-it-works.png"
+  schema={schema}
+>
+  <ol class="steps">
+    {steps.map((step) => (
+      <li>
+        <div>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <div class="prose-block">
+    <h2>While it runs</h2>
+    <ul>
+      <li>Mobile money repayment is paused.</li>
+      <li>The monthly charge stops, so nothing is added to what you owe.</li>
+      <li>Your account is frozen for new draws.</li>
+      <li>
+        The Payroll collection screen in the app shows the monthly amount, the months it runs, what has been deducted
+        so far and each month's outcome.
+      </li>
+    </ul>
+
+    <h2>After it ends</h2>
+    <p>
+      Mobile money repayment opens again once the last payroll month has been confirmed. If anything is still owed, the
+      monthly charge applies to it again from then. Your account stays frozen for new draws until you ask us to
+      reinstate it and we approve.
+    </p>
+
+    <h2>Questions about payroll collection</h2>
+  </div>
+
+  <div class="faq prose-block">
+    {faqs.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <div class="answer"><p>{f.a}</p></div>
+      </details>
+    ))}
+  </div>
+
+  <div class="action-row">
+    <a class="button" href="/monthly-charge/"><span>How the monthly charge works</span><Arrow /></a>
+    <a class="button button-secondary" href="/support/"><span>Get help</span><Arrow /></a>
+  </div>
+</PageLayout>
