@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 // Facts used across the site. Pricing figures mirror the app's
 // pricing_config_versions (v1, identical for students and salaried
 // customers). If pricing changes in the app, change it here in the same

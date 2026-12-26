@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';

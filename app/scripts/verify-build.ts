@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 // Post-build checks for dist/. Fails (exit 1) on any problem.
 //   - every URL from the previous site's sitemap still exists
 //   - every internal link and asset reference resolves

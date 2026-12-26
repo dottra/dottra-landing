@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) Dottra Lending Services Limited. All rights reserved.
+#
+# This source code is proprietary and confidential. Copying, distributing,
+# modifying or using it, in whole or in part, without written permission
+# from Dottra Lending Services Limited is prohibited.
 # Builds the two launch videos with FFmpeg from the social kit and the
 # soundtrack. No generated imagery; every frame is one of the SVG-built posters.
 #

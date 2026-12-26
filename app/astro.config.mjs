@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';

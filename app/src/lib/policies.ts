@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 // Build-time fetch of the published legal documents from Supabase
 // (published_policies_v, readable with the publishable key). The same text is
 // shown in the mobile app, so it is maintained in the admin dashboard, not here.

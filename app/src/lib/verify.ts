@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 // Pure helpers for the /verify/ page: verification ID normalisation, response
 // validation and the in-browser seal and file checks. The API contract is in
 // the app repo: .spec/in-app-signing/verification.md.

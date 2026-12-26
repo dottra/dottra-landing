@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) Dottra Lending Services Limited. All rights reserved.
+#
+# This source code is proprietary and confidential. Copying, distributing,
+# modifying or using it, in whole or in part, without written permission
+# from Dottra Lending Services Limited is prohibited.
 # Builds the 1200x630 Open Graph images with the Inkscape CLI.
 # Flat brand colours only. Source SVGs go to scripts/og-src/, PNGs to public/og/.
 #

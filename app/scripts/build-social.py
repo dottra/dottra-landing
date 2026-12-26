@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (c) Dottra Lending Services Limited. All rights reserved.
+#
+# This source code is proprietary and confidential. Copying, distributing,
+# modifying or using it, in whole or in part, without written permission
+# from Dottra Lending Services Limited is prohibited.
 """Builds the launch social media kit as SVG, then exports PNGs with Inkscape.
 
 Everything is assembled from real assets: the app screenshot, the Dottra

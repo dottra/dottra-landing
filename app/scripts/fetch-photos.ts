@@ -1,3 +1,11 @@
+/**
+ * Copyright (c) Dottra Lending Services Limited. All rights reserved.
+ *
+ * This source code is proprietary and confidential. Copying, distributing,
+ * modifying or using it, in whole or in part, without written permission
+ * from Dottra Lending Services Limited is prohibited.
+ */
+
 // Downloads the site's photographs from Wikimedia Commons and records their
 // attribution. Commons allows automated downloads when the client sends a
 // descriptive User-Agent with contact details, which this script does.
