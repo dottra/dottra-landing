@@ -15,6 +15,8 @@ Key facts:
 - [Product](https://dottra.co/product/): what the credit facility is and how it works
 - [How it works](https://dottra.co/how-it-works/): from sign-up to the first statement
 - [Pricing](https://dottra.co/pricing/): fees, the monthly charge and worked examples
+- [Monthly charge](https://dottra.co/monthly-charge/): how the monthly charge is worked out, day by day
+- [Payroll collection](https://dottra.co/payroll-collection/): how an overdue balance is collected from a government salary through PMEC
 - [Eligibility](https://dottra.co/eligibility/): who can apply and what documents are needed
 - [Help](https://dottra.co/support/): common questions and how to contact support
 - [About](https://dottra.co/about/): the company
